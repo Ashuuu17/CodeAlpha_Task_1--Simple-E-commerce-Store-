@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Communication App</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+            </div>
+            
+            <div id="loginForm" class="auth-form active">
+                <h2>Welcome Back</h2>
+                <form id="loginFormElement">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+            
+            <div id="registerForm" class="auth-form">
+                <h2>Create Account</h2>
+                <form id="registerFormElement">
+                    <input type="text" id="registerUsername" placeholder="Username" required>
+                    <input type="email" id="registerEmail" placeholder="Email" required>
+                    <input type="password" id="registerPassword" placeholder="Password" required>
+                    <button type="submit">Register</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-video"></i> VideoMeet</h1>
+            </div>
+            <div class="header-center">
+                <div class="room-info">
+                    <span id="roomId">Room: <span id="roomIdValue"></span></span>
+                    <button id="copyRoomId" class="btn-secondary" title="Copy Room ID" aria-label="Copy Room ID"><i class="fas fa-copy"></i></button>
+                </div>
+            </div>
+            <div class="header-right">
+                <span id="userInfo"></span>
+                <button id="logoutBtn" class="btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Video Grid -->
+            <div class="video-container">
+                <div id="videoGrid" class="video-grid">
+                    <!-- Video elements will be added here dynamically -->
+                </div>
+                
+                <!-- Video Controls -->
+                <div class="video-controls">
+                    <button id="toggleVideo" class="control-btn active" title="Toggle Video" aria-label="Toggle Video">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button id="toggleAudio" class="control-btn active" title="Toggle Audio" aria-label="Toggle Audio">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="toggleScreenShare" class="control-btn" title="Toggle Screen Share" aria-label="Toggle Screen Share">
+                        <i class="fas fa-desktop"></i>
+                    </button>
+                    <button id="toggleWhiteboard" class="control-btn" title="Toggle Whiteboard" aria-label="Toggle Whiteboard">
+                        <i class="fas fa-paint-brush"></i>
+                    </button>
+                    <button id="toggleChat" class="control-btn" title="Toggle Chat" aria-label="Toggle Chat">
+                        <i class="fas fa-comments"></i>
+                    </button>
+                    <button id="leaveRoom" class="control-btn danger" title="Leave Room" aria-label="Leave Room">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div id="sidebar" class="sidebar">
+                <!-- Chat Tab -->
+                <div id="chatTab" class="sidebar-tab active">
+                    <div class="tab-header">
+                        <h3><i class="fas fa-comments"></i> Chat</h3>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <!-- Chat messages will appear here -->
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Type a message...">
+                        <button id="sendChat" title="Send Message" aria-label="Send Message"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Whiteboard Tab -->
+                <div id="whiteboardTab" class="sidebar-tab">
+                    <div class="tab-header">
+                        <h3><i class="fas fa-paint-brush"></i> Whiteboard</h3>
+                        <button id="clearWhiteboard" class="btn-secondary">Clear</button>
+                    </div>
+                    <div class="whiteboard-container">
+                        <canvas id="whiteboard" width="400" height="600"></canvas>
+                        <div class="whiteboard-tools">
+                            <label for="drawColor">Color: <input type="color" id="drawColor" value="#000000" title="Select drawing color"></label>
+                            <label for="drawSize">Size: <input type="range" id="drawSize" min="1" max="20" value="5" title="Select drawing size"></label>
+                            <button id="eraser" class="tool-btn" title="Eraser tool">Eraser</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files Tab -->
+                <div id="filesTab" class="sidebar-tab">
+                    <div class="tab-header">
+                        <h3><i class="fas fa-file"></i> Files</h3>
+                        <button id="uploadFile" class="btn-primary">Upload</button>
+                    </div>
+                    <div class="files-list" id="filesList">
+                        <!-- Files will appear here -->
+                    </div>
+                    <input type="file" id="fileInput" style="display: none;">
+                </div>
+
+                <!-- Participants Tab -->
+                <div id="participantsTab" class="sidebar-tab">
+                    <div class="tab-header">
+                        <h3><i class="fas fa-users"></i> Participants</h3>
+                        <span id="participantCount">0</span>
+                    </div>
+                    <div class="participants-list" id="participantsList">
+                        <!-- Participants will appear here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Screen Share Modal -->
+        <div id="screenShareModal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Screen Sharing</h3>
+                <p>Select what you want to share:</p>
+                <div class="screen-options">
+                    <button id="shareScreen" class="btn-primary">Share Screen</button>
+                    <button id="shareWindow" class="btn-primary">Share Window</button>
+                    <button id="shareTab" class="btn-primary">Share Tab</button>
+                </div>
+                <button id="cancelScreenShare" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+
+        <!-- Room Creation Modal -->
+        <div id="roomModal" class="modal">
+            <div class="modal-content">
+                <h3>Join or Create Room</h3>
+                <div class="room-input">
+                    <input type="text" id="roomInput" placeholder="Enter room ID or leave empty to create new">
+                    <button id="joinRoom" class="btn-primary">Join Room</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
